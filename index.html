@@ -1,5 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f6f4"><title>YIHUI · Training Program</title><style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Nixie+One&display=swap');
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f6f4"><title>YIHUI · Training Program</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://training-program-46853-default-rtdb.firebaseio.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Nixie+One&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Nixie+One&amp;display=swap"></noscript>
+<style>
 :root{--bg:#f6f6f4;--paper:#fff;--ink:#171717;--muted:#787874;--line:#dddeda;--soft:#f0f0ed;--green:#366851;--greenbg:#eff7f1;--amber:#88652a;--amberbg:#fff8ee;--rad:11px}
 *{box-sizing:border-box}html{scrollbar-gutter:stable}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'DM Sans',Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}a{color:inherit}h1,h2,h3,p{margin-top:0}h1,h2{font-family:'Nixie One',Georgia,serif;font-weight:400}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #666;outline-offset:2px}
 .app{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:100vh}.side{background:#efefec;border-right:1px solid var(--line);padding:29px 15px 17px;display:flex;flex-direction:column;gap:24px;height:100vh;position:sticky;top:0;min-width:0}.brand{font:400 24px 'Nixie One',Georgia,serif;letter-spacing:.16em;margin:0 12px}.section-label{font-size:10px;font-weight:700;letter-spacing:.14em;color:#858580;text-transform:uppercase;margin:0 12px 7px}.nav{display:grid;gap:3px}.nav button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:transparent;border-radius:8px;padding:11px 12px;color:#555;font-weight:600}.nav button:hover{background:#e5e5e1}.nav button.active{background:white;border-color:#ddd;color:#181818}.nav-icon{font-size:17px;width:22px;text-align:center;font-weight:400}.side-footer{margin-top:auto;border-top:1px solid var(--line);padding:14px 10px 0;font-size:11px;color:#898984}.layout{min-width:0;width:100%;max-width:1370px;margin:0 auto;padding:25px clamp(18px,3.8vw,54px) 55px}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{color:#777}.tiny{font-size:11px;color:#999}.btn{border:1px solid #d3d3cf;background:white;color:#222;border-radius:8px;padding:9px 14px;min-height:39px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}.btn:hover{background:#f0f0ee}.btn.dark{background:#171717;color:white;border-color:#171717}.btn.dark:hover{background:#333}.btn.ghost{background:transparent;border-color:transparent}.btn.danger{color:#a04039}.btn.small{font-size:12px;padding:6px 10px;min-height:32px}.pagehead{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:30px 0 22px}.pagehead h1{font-size:clamp(30px,3.4vw,43px);margin:0 0 4px}.pagehead p{margin:0;color:#777}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{border:1px solid var(--line);color:#666;border-radius:30px;padding:4px 9px;font-size:11px;white-space:nowrap}.pill.good{color:var(--green);border-color:#c8ddce;background:var(--greenbg)}.pill.warn{color:var(--amber);border-color:#ecdcc1;background:var(--amberbg)}
@@ -271,13 +279,13 @@
 </style></head><body><div id="cloudGate"><div class="gate-inner"><div class="gate-title">YIHUI</div><div class="gate-message" id="cloudGateMessage" role="status" aria-live="polite">Connecting to shared training data…</div><button type="button" id="cloudGateRetry" class="btn" hidden style="margin-top:14px" onclick="location.reload()">Retry connection</button></div></div><div id="app"></div><div id="overlay-root"></div><div id="toast-root"></div><script>
 'use strict';
 const STORAGE_KEY='yihui_training_app_v1';
-const TRAINING_VERSION='1.16';
+const TRAINING_VERSION='1.17';
 const SEED={"weeks":[{"id":"w1","name":"Foundation & Station Exposure","shifts":[{"id":"s1","title":"Orientation + Finish","teach":"Store workflow, station roles, appearance standards, cream tops, garnishes, milk and finished-drink presentation.","practice":"Shadow finish and assemble drinks with trainer. During a rush, support finish.","checks":[{"id":"s1_teach","text":"Review teaching topics"},{"id":"s1_practice","text":"Complete hands-on practice"}]},{"id":"s2","title":"Menu + Register + Hospitality","teach":"Menu ingredients, flavor profiles, modifications, allergens, POS and guest recommendations.","practice":"Take orders during quiet periods; observe combined register/espresso workflow during rushes.","checks":[{"id":"s2_teach","text":"Review teaching topics"},{"id":"s2_practice","text":"Complete hands-on practice"}]},{"id":"s3","title":"Espresso + Register Integration","teach":"Machine operation, grinder basics, shot recipes, order sequencing and register-to-espresso communication.","practice":"Practice one function at a time; trainer controls the combined station when busy.","checks":[{"id":"s3_teach","text":"Review teaching topics"},{"id":"s3_practice","text":"Complete hands-on practice"}]},{"id":"s4","title":"Prep + Kitchen","teach":"Recipes, modifications, fridge stocking, restocking, syrup and cold brew procedures, labeling and dishwashing.","practice":"Prepare components and work prep with supervision; revisit finish.","checks":[{"id":"s4_teach","text":"Review teaching topics"},{"id":"s4_practice","text":"Complete hands-on practice"}]}]},{"id":"w2","name":"Technical Skills & Integration","shifts":[{"id":"s5","title":"Dial-in + Register","teach":"Dose, yield, extraction time, grinder adjustment, sensory basics and POS/espresso handoffs.","practice":"Dial in with trainer guidance and make espresso in suitable service windows.","checks":[{"id":"s5_teach","text":"Review teaching topics"},{"id":"s5_practice","text":"Complete hands-on practice"}]},{"id":"s6","title":"Pour-over + Tasting","teach":"House recipes, grind, agitation, pouring patterns, extraction and sensory evaluation.","practice":"Brew, compare and discuss coffees; assist production between practice blocks.","checks":[{"id":"s6_teach","text":"Review teaching topics"},{"id":"s6_practice","text":"Complete hands-on practice"}]},{"id":"s7","title":"Prep + Finish Integration","teach":"Drink sequencing, cream top consistency, garnishing, accuracy, communication and station resets.","practice":"Rotate between prep and finish, aiming for fewer prompts.","checks":[{"id":"s7_teach","text":"Review teaching topics"},{"id":"s7_practice","text":"Complete hands-on practice"}]},{"id":"s8","title":"Register + Espresso Rotation","teach":"Review menu knowledge, modifications and shot quality; practice prioritization under pressure.","practice":"Supervised combined-station practice when flow permits; trainer takes over during rushes.","checks":[{"id":"s8_teach","text":"Review teaching topics"},{"id":"s8_practice","text":"Complete hands-on practice"}]}]},{"id":"w3","name":"Independent Practice & Refinement","shifts":[{"id":"s9","title":"Prep + Finish Independence","teach":"Targeted corrections to presentation, speed, stocking and cleaning.","practice":"Run prep and finish with observation and limited prompting.","checks":[{"id":"s9_teach","text":"Review teaching topics"},{"id":"s9_practice","text":"Complete hands-on practice"}]},{"id":"s10","title":"Espresso + Brewing Practice","teach":"Refine dial-in decisions, shot quality, pour-over technique and tasting.","practice":"Practice espresso and pour-over during appropriate service windows.","checks":[{"id":"s10_teach","text":"Review teaching topics"},{"id":"s10_practice","text":"Complete hands-on practice"}]},{"id":"s11","title":"Full Workflow Rotation","teach":"Review weaker areas, service communication and consistency between stations.","practice":"Rotate through register, prep, finish and espresso; complete kitchen and cleaning tasks.","checks":[{"id":"s11_teach","text":"Review teaching topics"},{"id":"s11_practice","text":"Complete hands-on practice"}]},{"id":"s12","title":"Regular Shift","teach":"","practice":"Work a regular assigned station and follow the normal team workflow.","checks":[{"id":"s12_shift","text":"Complete regular assigned shift"}]}]}],"skills":[{"id":"c1","name":"Register / Menu / Hospitality","items":[{"id":"c1_i1","text":"Navigate POS accurately and apply drink modifications"},{"id":"c1_i2","text":"Explain core menu items and signature flavor profiles"},{"id":"c1_i3","text":"Identify ingredients and handle allergy questions appropriately"},{"id":"c1_i4","text":"Make recommendations and communicate with guests"},{"id":"c1_i5","text":"Coordinate orders with espresso and other stations"}]},{"id":"c2","name":"Prep Station","items":[{"id":"c2_i1","text":"Follow recipes and modifications accurately"},{"id":"c2_i2","text":"Organize ingredients and maintain mise en place"},{"id":"c2_i3","text":"Stock fridges and replenish items before shortages"},{"id":"c2_i4","text":"Communicate handoffs to finish and espresso"},{"id":"c2_i5","text":"Clean throughout service without reminders"}]},{"id":"c3","name":"Finish Station","items":[{"id":"c3_i1","text":"Assemble drinks in correct sequence and proportions"},{"id":"c3_i2","text":"Produce consistent cream top texture and portion"},{"id":"c3_i3","text":"Apply garnishes and meet presentation standards"},{"id":"c3_i4","text":"Steam milk to correct texture and temperature"},{"id":"c3_i5","text":"Pour latte art to YIHUI presentation standards"}]},{"id":"c4","name":"Register + Espresso","items":[{"id":"c4_i1","text":"Operate machine and grinders safely and correctly"},{"id":"c4_i2","text":"Follow espresso dose / yield / time recipes"},{"id":"c4_i3","text":"Dial in using taste and extraction feedback"},{"id":"c4_i4","text":"Maintain shot quality and clean espresso equipment"},{"id":"c4_i5","text":"Manage register-to-espresso handoffs without bottlenecks"}]},{"id":"c5","name":"Pour-over","items":[{"id":"c5_i1","text":"Execute house brew recipe consistently"},{"id":"c5_i2","text":"Explain role of agitation, grind and extraction"},{"id":"c5_i3","text":"Control pouring and brew timing"},{"id":"c5_i4","text":"Taste and identify under/over-extraction"},{"id":"c5_i5","text":"Make reasoned brewing adjustments"}]},{"id":"c6","name":"Kitchen","items":[{"id":"c6_i1","text":"Follow syrup recipes and batch procedures"},{"id":"c6_i2","text":"Prepare cold brew to specification"},{"id":"c6_i3","text":"Label, date and store products correctly"},{"id":"c6_i4","text":"Follow dishwashing and sanitation protocols"}]},{"id":"c7","name":"Cleaning / Daily Standards","items":[{"id":"c7_i1","text":"Maintain clean stations during service"},{"id":"c7_i2","text":"Complete opening and closing / shift tasks"},{"id":"c7_i3","text":"Handle glassware, tools and equipment correctly"},{"id":"c7_i4","text":"Restock and reset station for next shift"}]}],"trainees":[]};
 const clone=x=>JSON.parse(JSON.stringify(x));
 let data=load(),view='overview',activeTrainee=null,traineeTab='roadmap',competencyLeadInitials='',competencySigning=false,competencyDraft={},competencyOriginal={},openShifts=new Set(),modalState=null,editMode=false;
 let selectedWeek=null;
 let cloudStatus='connecting',cloudStatusText='Connecting to Firebase…',cloudReady=false;
-let shadowData=clone(data),serverData=null,pendingEdits=[],sendingEdits=[],sending=false,pushTimer=null,initialCloudLoaded=false;
+let shadowData=clone(data),serverData=null,pendingEdits=[],sendingEdits=[],sending=false,pushTimer=null,initialCloudLoaded=false,remoteRefreshPending=false;
 const changeJson=x=>JSON.stringify(x);
 function validCloudData(x){return !!x&&Array.isArray(x.weeks)&&Array.isArray(x.skills)&&Array.isArray(x.trainees)}
 function diffChanges(from,to,path=[],changes=[]){
@@ -332,9 +340,11 @@ function applyChanges(snapshot,changes){
 }
 function setCloudStatus(status,message){cloudStatus=status;cloudStatusText=message;const el=document.getElementById('cloudDataStatus');if(el){el.hidden=status==='connected';el.textContent=message;el.classList.toggle('is-error',status==='error');el.classList.toggle('is-saving',status==='saving')}}
 function refreshFromCloud(){
+ if(!remoteRefreshPending)return;
  // Do not invalidate objects captured by a modal or overwrite active notes while someone types.
  const el=document.activeElement;
  if(modalState||competencySigning||(el&&el.matches('input, textarea, select')))return;
+ remoteRefreshPending=false;
  data=applyChanges(serverData,[...sendingEdits,...pendingEdits]);shadowData=clone(data);
  render();
 }
@@ -352,7 +362,7 @@ function updateTraineeProgressPosition(){
 }
 window.addEventListener('scroll',updateTraineeProgressPosition,{passive:true});
 window.addEventListener('resize',updateTraineeProgressPosition,{passive:true});
-window.addEventListener('focusout',()=>{if(cloudReady)setTimeout(()=>{if(!document.activeElement?.matches('input,textarea,select'))refreshFromCloud()},30)});
+window.addEventListener('focusout',()=>{if(cloudReady&&remoteRefreshPending)setTimeout(()=>{if(!document.activeElement?.matches('input,textarea,select'))refreshFromCloud()},30)});
 
 function load(){try{let x=JSON.parse(localStorage.getItem(STORAGE_KEY));if(x&&Array.isArray(x.weeks)&&Array.isArray(x.skills)&&Array.isArray(x.trainees))return x}catch(e){}return clone(SEED)}
 function save(){
@@ -570,14 +580,14 @@ window.trainingCloud={
   // Realtime Database omits empty arrays. A missing trainee collection is valid; malformed program data is not.
   if(remote&&remote.trainees==null)remote={...remote,trainees:[]};
   if(!validCloudData(remote)){window.trainingCloud.error(new Error('The shared training data has an unexpected format. No data was changed.'));return}
-  serverData=clone(remote);
+  serverData=clone(remote);cloudReady=true;
   if(!initialCloudLoaded){
    initialCloudLoaded=true;cloudReady=true;
    data=applyChanges(serverData,[...sendingEdits,...pendingEdits]);shadowData=clone(data);
    document.getElementById('cloudGate')?.remove();
    setCloudStatus('connected','Connected · Changes sync across devices');render();
   }else{
-   refreshFromCloud();if(!pendingEdits.length&&!sendingEdits.length)setCloudStatus('connected','Connected · Changes sync across devices');
+   remoteRefreshPending=true;refreshFromCloud();if(!pendingEdits.length&&!sendingEdits.length)setCloudStatus('connected','Connected · Changes sync across devices');
   }
  },
  error(e){cloudReady=false;setCloudStatus('error','Firebase connection failed: '+(e?.message||String(e))+'\nCheck the Realtime Database rules.');const gate=document.getElementById('cloudGateMessage');if(gate)gate.textContent=cloudStatusText;const retry=document.getElementById('cloudGateRetry');if(retry)retry.hidden=false},
@@ -598,7 +608,7 @@ async function uploadChanges(){
  sending=false;
  if(pendingEdits.length&&cloudReady&&cloudStatus!=='error')scheduleUpload();
 }
-render();
+// The first confirmed data event renders the dashboard; no hidden local dashboard is built.
 setTimeout(()=>{if(!initialCloudLoaded&&cloudStatus==='connecting'){const gate=document.getElementById('cloudGateMessage');if(gate)gate.textContent='Still connecting to Firebase. Check your internet connection and Realtime Database rules.';const retry=document.getElementById('cloudGateRetry');if(retry)retry.hidden=false}},15000);
 </script>
 <script type="module">
@@ -648,7 +658,12 @@ try{
    if(!connected)return;
    await receive(initial);
    if(!connected)return;
-   subscribed=true;onValue(shared,receive,e=>window.trainingCloud.error(e));
+   let first=true;const initialKey=initial.exists()?JSON.stringify(initial.val()):null;
+   subscribed=true;onValue(shared,snapshot=>{
+    if(!connected)return;
+    if(first){first=false;if(initialKey!==null&&JSON.stringify(snapshot.val())===initialKey)return;}
+    void receive(snapshot);
+   },e=>window.trainingCloud.error(e));
   }catch(e){window.trainingCloud.error(e)}finally{starting=false}
  },e=>window.trainingCloud.error(e));
 }catch(e){window.trainingCloud.error(e)}
