@@ -296,23 +296,19 @@
 /* Blind reviews: only the reviewing lead's own checkbox is shown. */
 .competency-blind-header,.competency-blind-line{grid-template-columns:minmax(0,1fr)}
 .competency-private-header,.competency-private-line{grid-template-columns:minmax(0,1fr) 106px}
-.competency-manager-toggle{white-space:nowrap}
 @media(max-width:700px){
  .competency-private-header,.competency-private-line{grid-template-columns:minmax(0,1fr) 75px}
- .competency-actionbar:has(.competency-manager-toggle) .competency-action-hint{display:none}
- .competency-actionbar:has(.competency-manager-toggle) .btn.dark{min-width:100px}
 }
 @media(max-width:350px){
  .competency-private-header,.competency-private-line{grid-template-columns:minmax(0,1fr) 66px}
- .competency-actionbar .competency-manager-toggle{padding-inline:9px;font-size:12px}
 }
 </style></head><body><div id="cloudGate"><div class="gate-inner"><div class="gate-title">YIHUI</div><div class="gate-message" id="cloudGateMessage" role="status" aria-live="polite">Connecting to shared training data…</div><button type="button" id="cloudGateRetry" class="btn" hidden style="margin-top:14px" onclick="location.reload()">Retry connection</button></div></div><div id="app"></div><div id="overlay-root"></div><div id="toast-root"></div><script>
 'use strict';
 const STORAGE_KEY='yihui_training_app_v1';
-const TRAINING_VERSION='1.21';
+const TRAINING_VERSION='1.22';
 const SEED={"weeks":[{"id":"w1","name":"Foundation & Station Exposure","shifts":[{"id":"s1","title":"Orientation + Finish","teach":"Store workflow, station roles, appearance standards, cream tops, garnishes, milk and finished-drink presentation.","practice":"Shadow finish and assemble drinks with trainer. During a rush, support finish.","checks":[{"id":"s1_teach","text":"Review teaching topics"},{"id":"s1_practice","text":"Complete hands-on practice"}]},{"id":"s2","title":"Menu + Register + Hospitality","teach":"Menu ingredients, flavor profiles, modifications, allergens, POS and guest recommendations.","practice":"Take orders during quiet periods; observe combined register/espresso workflow during rushes.","checks":[{"id":"s2_teach","text":"Review teaching topics"},{"id":"s2_practice","text":"Complete hands-on practice"}]},{"id":"s3","title":"Espresso + Register Integration","teach":"Machine operation, grinder basics, shot recipes, order sequencing and register-to-espresso communication.","practice":"Practice one function at a time; trainer controls the combined station when busy.","checks":[{"id":"s3_teach","text":"Review teaching topics"},{"id":"s3_practice","text":"Complete hands-on practice"}]},{"id":"s4","title":"Prep + Kitchen","teach":"Recipes, modifications, fridge stocking, restocking, syrup and cold brew procedures, labeling and dishwashing.","practice":"Prepare components and work prep with supervision; revisit finish.","checks":[{"id":"s4_teach","text":"Review teaching topics"},{"id":"s4_practice","text":"Complete hands-on practice"}]}]},{"id":"w2","name":"Technical Skills & Integration","shifts":[{"id":"s5","title":"Dial-in + Register","teach":"Dose, yield, extraction time, grinder adjustment, sensory basics and POS/espresso handoffs.","practice":"Dial in with trainer guidance and make espresso in suitable service windows.","checks":[{"id":"s5_teach","text":"Review teaching topics"},{"id":"s5_practice","text":"Complete hands-on practice"}]},{"id":"s6","title":"Pour-over + Tasting","teach":"House recipes, grind, agitation, pouring patterns, extraction and sensory evaluation.","practice":"Brew, compare and discuss coffees; assist production between practice blocks.","checks":[{"id":"s6_teach","text":"Review teaching topics"},{"id":"s6_practice","text":"Complete hands-on practice"}]},{"id":"s7","title":"Prep + Finish Integration","teach":"Drink sequencing, cream top consistency, garnishing, accuracy, communication and station resets.","practice":"Rotate between prep and finish, aiming for fewer prompts.","checks":[{"id":"s7_teach","text":"Review teaching topics"},{"id":"s7_practice","text":"Complete hands-on practice"}]},{"id":"s8","title":"Register + Espresso Rotation","teach":"Review menu knowledge, modifications and shot quality; practice prioritization under pressure.","practice":"Supervised combined-station practice when flow permits; trainer takes over during rushes.","checks":[{"id":"s8_teach","text":"Review teaching topics"},{"id":"s8_practice","text":"Complete hands-on practice"}]}]},{"id":"w3","name":"Independent Practice & Refinement","shifts":[{"id":"s9","title":"Prep + Finish Independence","teach":"Targeted corrections to presentation, speed, stocking and cleaning.","practice":"Run prep and finish with observation and limited prompting.","checks":[{"id":"s9_teach","text":"Review teaching topics"},{"id":"s9_practice","text":"Complete hands-on practice"}]},{"id":"s10","title":"Espresso + Brewing Practice","teach":"Refine dial-in decisions, shot quality, pour-over technique and tasting.","practice":"Practice espresso and pour-over during appropriate service windows.","checks":[{"id":"s10_teach","text":"Review teaching topics"},{"id":"s10_practice","text":"Complete hands-on practice"}]},{"id":"s11","title":"Full Workflow Rotation","teach":"Review weaker areas, service communication and consistency between stations.","practice":"Rotate through register, prep, finish and espresso; complete kitchen and cleaning tasks.","checks":[{"id":"s11_teach","text":"Review teaching topics"},{"id":"s11_practice","text":"Complete hands-on practice"}]},{"id":"s12","title":"Regular Shift","teach":"","practice":"Work a regular assigned station and follow the normal team workflow.","checks":[{"id":"s12_shift","text":"Complete regular assigned shift"}]}]}],"skills":[{"id":"c1","name":"Register / Menu / Hospitality","items":[{"id":"c1_i1","text":"Navigate POS accurately and apply drink modifications"},{"id":"c1_i2","text":"Explain core menu items and signature flavor profiles"},{"id":"c1_i3","text":"Identify ingredients and handle allergy questions appropriately"},{"id":"c1_i4","text":"Make recommendations and communicate with guests"},{"id":"c1_i5","text":"Coordinate orders with espresso and other stations"}]},{"id":"c2","name":"Prep Station","items":[{"id":"c2_i1","text":"Follow recipes and modifications accurately"},{"id":"c2_i2","text":"Organize ingredients and maintain mise en place"},{"id":"c2_i3","text":"Stock fridges and replenish items before shortages"},{"id":"c2_i4","text":"Communicate handoffs to finish and espresso"},{"id":"c2_i5","text":"Clean throughout service without reminders"}]},{"id":"c3","name":"Finish Station","items":[{"id":"c3_i1","text":"Assemble drinks in correct sequence and proportions"},{"id":"c3_i2","text":"Produce consistent cream top texture and portion"},{"id":"c3_i3","text":"Apply garnishes and meet presentation standards"},{"id":"c3_i4","text":"Steam milk to correct texture and temperature"},{"id":"c3_i5","text":"Pour latte art to YIHUI presentation standards"}]},{"id":"c4","name":"Register + Espresso","items":[{"id":"c4_i1","text":"Operate machine and grinders safely and correctly"},{"id":"c4_i2","text":"Follow espresso dose / yield / time recipes"},{"id":"c4_i3","text":"Dial in using taste and extraction feedback"},{"id":"c4_i4","text":"Maintain shot quality and clean espresso equipment"},{"id":"c4_i5","text":"Manage register-to-espresso handoffs without bottlenecks"}]},{"id":"c5","name":"Pour-over","items":[{"id":"c5_i1","text":"Execute house brew recipe consistently"},{"id":"c5_i2","text":"Explain role of agitation, grind and extraction"},{"id":"c5_i3","text":"Control pouring and brew timing"},{"id":"c5_i4","text":"Taste and identify under/over-extraction"},{"id":"c5_i5","text":"Make reasoned brewing adjustments"}]},{"id":"c6","name":"Kitchen","items":[{"id":"c6_i1","text":"Follow syrup recipes and batch procedures"},{"id":"c6_i2","text":"Prepare cold brew to specification"},{"id":"c6_i3","text":"Label, date and store products correctly"},{"id":"c6_i4","text":"Follow dishwashing and sanitation protocols"}]},{"id":"c7","name":"Cleaning / Daily Standards","items":[{"id":"c7_i1","text":"Maintain clean stations during service"},{"id":"c7_i2","text":"Complete opening and closing / shift tasks"},{"id":"c7_i3","text":"Handle glassware, tools and equipment correctly"},{"id":"c7_i4","text":"Restock and reset station for next shift"}]}],"trainees":[]};
 const clone=x=>JSON.parse(JSON.stringify(x));
-let data=load(),view='overview',activeTrainee=null,traineeTab='roadmap',competencyLeadInitials='',competencySigning=false,competencyManagerView=false,competencyDraft={},competencyOriginal={},openShifts=new Set(),modalState=null,editMode=false;
+let data=load(),view='overview',activeTrainee=null,traineeTab='roadmap',competencyLeadInitials='',competencySigning=false,competencyDraft={},competencyOriginal={},openShifts=new Set(),modalState=null,editMode=false;
 let selectedWeek=null;
 let cloudStatus='connecting',cloudStatusText='Connecting to Firebase…',cloudReady=false;
 let shadowData=clone(data),serverData=null,pendingEdits=[],sendingEdits=[],sending=false,pushTimer=null,initialCloudLoaded=false,remoteRefreshPending=false;
@@ -426,16 +422,10 @@ function leadApprovals(t,id){
 }
 function fullyApproved(t,id){return leadApprovals(t,id)>=REQUIRED_SIGNOFFS}
 // Presentation only: the training program continues to use initials, not account authentication.
-function canViewCompetencySignoffs(){return competencySigning?competencyLeadInitials==='YH':competencyManagerView}
-function toggleCompetencyManagerView(){
- if(competencySigning)return;
- competencyManagerView=!competencyManagerView;
- render();
-}
+function canViewCompetencySignoffs(){return competencySigning&&competencyLeadInitials==='YH'}
 function resetCompetencySigning(){
  competencyLeadInitials='';
  competencySigning=false;
- competencyManagerView=false;
  competencyDraft={};
  competencyOriginal={};
 }
@@ -444,7 +434,6 @@ function beginCompetencySigning(){
   const initials=cleanLeadInitials(form.get('initials'));
   if(!/^[A-Z]{1,6}$/.test(initials)){alert('Enter 1–6 letters for your initials.');return}
   const t=trainee();if(!t)return;
-  competencyManagerView=false;
   competencyLeadInitials=initials;
   competencyOriginal=Object.fromEntries(allSkills().map(it=>[it.id,leadHasSigned(t,it.id,initials)]));
   competencyDraft={...competencyOriginal};
@@ -540,12 +529,12 @@ function renderTrainee(){
 function renderRoadmap(t){let n=0;return data.weeks.map((w,wi)=>`<section class="week"><div class="week-heading"><div><small>WEEK ${String(wi+1).padStart(2,'0')}</small><br><strong>${esc(w.name)}</strong></div><span class="pill">${w.shifts.filter(sh=>shiftComplete(t,sh)).length} / ${w.shifts.length} shifts</span></div><div class="shift-list">${w.shifts.map(sh=>{n++;const done=shiftComplete(t,sh);const expanded=openShifts.has(sh.id);const hasNote=!!String(t.shiftNotes?.[sh.id]||'').trim();return `<section class="shift"><div class="shift-head"><button type="button" class="shift-expand" data-expand="${sh.id}" aria-expanded="${expanded}"><span class="num">${String(n).padStart(2,'0')}</span><span class="title">${esc(sh.title)}</span><span class="shift-note-flag ${done&&hasNote?'':'hidden'}" data-note-indicator="${sh.id}" title="Completed shift has trainer notes">Note</span><span class="chevron">${expanded?'−':'+'}</span></button><label class="shift-complete ${done?'is-done':''}"><input type="checkbox" data-shift-complete="${sh.id}" ${done?'checked':''}><span>Complete</span>${done&&t.shifts?.[sh.id]?.initials?`<span class="shift-initial" title="Signed off by lead: ${esc(t.shifts[sh.id].initials)}">${esc(t.shifts[sh.id].initials)}</span>`:''}</label></div>${expanded?`<div class="shift-body">${sh.teach?`<div class="caption">Teach / Review</div><p class="copy">${esc(sh.teach)}</p>`:''}${sh.practice?`<div class="caption" style="margin-top:16px">Practice / Service</div><p class="copy">${esc(sh.practice)}</p>`:''}<div class="field" style="margin-top:16px"><label>Trainer notes</label><textarea class="notes" data-shift-note="${sh.id}" placeholder="Observations, feedback, next steps...">${esc(t.shiftNotes?.[sh.id]||'')}</textarea></div></div>`:''}</section>`}).join('')}</div></section>`).join('')}
 function renderTraineeCompetencies(t){
  const signing=competencySigning, showTotals=canViewCompetencySignoffs();
- const gridMode=signing?(showTotals?'competency-own':'competency-private'):(showTotals?'competency-view':'competency-blind');
+ const gridMode=signing?(showTotals?'competency-own':'competency-private'):'competency-blind';
  const actionBar=`<div class="competency-actionbar ${signing?'is-signing':''}" role="group" aria-label="Competency sign-off actions">
    ${signing?`<div class="competency-action-identity"><span class="caption">SIGNING AS</span><strong>${esc(competencyLeadInitials)}</strong></div><button type="button" class="btn" data-cancel-sign>Cancel</button><button type="button" class="btn dark" data-submit-sign>Submit</button>`:
-   `<span class="competency-action-hint">${showTotals?'Manager review':'View only'}</span><button type="button" class="btn competency-manager-toggle" data-manager-view aria-pressed="${showTotals}">${showTotals?'Exit manager view':'Manager view'}</button><button type="button" class="btn dark" data-start-sign>Sign</button>`}
+   `<span class="competency-action-hint">View only</span><button type="button" class="btn dark" data-start-sign>Sign</button>`}
  </div>`;
- const intro=`<div class="competency-intro"><span>${signing?'Check the skills you have personally verified. Submit to save all changes.':showTotals?'One sign-off qualifies a competency.':'Sign to review competencies using your initials.'}</span>${showTotals?`<span>Fully signed off: ${progress(t).sd} / ${progress(t).sn}</span>`:''}</div>`;
+ const intro=`<div class="competency-intro"><span>${signing?'Check the skills you have personally verified. Submit to save all changes.':'Sign to review competencies using your initials.'}</span>${showTotals?`<span>Fully signed off: ${progress(t).sd} / ${progress(t).sn}</span>`:''}</div>`;
  const groups=data.skills.map(cat=>`<section class="skill-group competency-table">
    <div class="section-heading"><h3>${esc(cat.name)}</h3>${showTotals?`<span class="pill">${cat.items.filter(it=>fullyApproved(t,it.id)).length}/${cat.items.length}</span>`:''}</div>
    <div class="competency-header ${gridMode}-header"><span>Competency</span>${signing?'<span>Your check</span>':''}${showTotals?'<span>Sign-offs</span>':''}</div>
@@ -576,7 +565,6 @@ function bindActions(){document.querySelectorAll('[data-action]').forEach(el=>el
 function bindPage(){let toggle=document.getElementById('editModeToggle');if(toggle)toggle.onchange=()=>{editMode=toggle.checked;render()};document.querySelectorAll('[data-ttab]').forEach(el=>el.onclick=()=>{
  const target=el.dataset.ttab;
  if(target!==traineeTab&&competencySigning&&!cancelCompetencySigning())return;
- if(target!=='competencies')competencyManagerView=false;
  traineeTab=target;render();
 });document.querySelectorAll('[data-expand]').forEach(el=>el.onclick=()=>{let id=el.dataset.expand;openShifts.has(id)?openShifts.delete(id):openShifts.add(id);let y=window.scrollY;render();window.scrollTo(0,y)});document.querySelectorAll('[data-shift-complete]').forEach(el=>el.onchange=()=>{
  const t=trainee(),id=el.dataset.shiftComplete;
@@ -597,7 +585,6 @@ function bindPage(){let toggle=document.getElementById('editModeToggle');if(togg
   saveAndRender();
  }
 });document.querySelectorAll('[data-shift-note]').forEach(el=>el.oninput=()=>{let t=trainee();t.shiftNotes??={};t.shiftNotes[el.dataset.shiftNote]=el.value;const noteFlag=document.querySelector(`[data-note-indicator="${el.dataset.shiftNote}"]`);if(noteFlag)noteFlag.classList.toggle('hidden',!(shiftComplete(t,allShifts().find(s=>s.id===el.dataset.shiftNote))&&el.value.trim()));save()});document.querySelectorAll('[data-start-sign]').forEach(el=>el.onclick=beginCompetencySigning);
-document.querySelectorAll('[data-manager-view]').forEach(el=>el.onclick=toggleCompetencyManagerView);
 document.querySelectorAll('[data-cancel-sign]').forEach(el=>el.onclick=cancelCompetencySigning);
 document.querySelectorAll('[data-submit-sign]').forEach(el=>el.onclick=submitCompetencySignoffs);
 document.querySelectorAll('[data-lead-check]').forEach(el=>el.onchange=()=>{
