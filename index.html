@@ -302,10 +302,161 @@
 @media(max-width:350px){
  .competency-private-header,.competency-private-line{grid-template-columns:minmax(0,1fr) 66px}
 }
-</style></head><body><div id="cloudGate"><div class="gate-inner"><div class="gate-title">YIHUI</div><div class="gate-message" id="cloudGateMessage" role="status" aria-live="polite">Connecting to shared training data…</div><button type="button" id="cloudGateRetry" class="btn" hidden style="margin-top:14px" onclick="location.reload()">Retry connection</button></div></div><div id="app"></div><div id="overlay-root"></div><div id="toast-root"></div><script>
+</style><style id="yh-route-style">
+/* YIHUI route ripple — only visible during explicit Workspace navigation. */
+.yh-route-layer{position:fixed;inset:0;z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#f6f6f4;overflow:hidden}
+.yh-route-box{box-sizing:border-box;width:100%;max-width:430px;background:#fff;border:1px solid #dddeda;border-radius:12px;padding:26px;text-align:left;color:#242424}
+.yh-route-brand{font:400 27px/1.25 "Nixie One",Georgia,serif;margin:0 0 13px}
+.yh-route-message{font:400 13px/1.5 "DM Sans",Inter,Arial,sans-serif;color:#666;overflow-wrap:anywhere}
+#yh-route-arrival{display:none;pointer-events:none}
+html.yh-route-incoming::before{content:"";position:fixed;inset:0;background:#f6f6f4;z-index:2147483644;pointer-events:none}
+html.yh-route-incoming #yh-route-arrival{display:flex}
+html.yh-route-incoming.yh-route-fade::before,html.yh-route-incoming.yh-route-fade #yh-route-arrival{opacity:0;transition:opacity .19s ease-out}
+.yh-route-outgoing{pointer-events:none}
+.yh-route-waves{position:fixed;inset:0;width:100%;height:100%;z-index:2147483646;pointer-events:none;overflow:hidden}
+.yh-route-waves circle{fill:none;stroke:#77776d;stroke-width:1.25;vector-effect:non-scaling-stroke}
+html.yh-route-leaving::after{content:"";position:fixed;inset:0;z-index:2147483647;pointer-events:auto}
+@media(prefers-reduced-motion:reduce),print{#yh-route-arrival,.yh-route-outgoing,.yh-route-waves,html.yh-route-incoming::before,html.yh-route-leaving::after{display:none!important}}
+</style>
+<script id="yh-route-script">
+/* YIHUI shared route interaction. Embedded identically in every independent app. */
+(() => {
+  'use strict';
+  const routes={
+    '/':'Opening Workspace…',
+    '/recipe/':'Connecting to shared recipes…',
+    '/pourover/':'Connecting to shared pour-over recipes…',
+    '/interview/':'Loading interviews…',
+    '/q-team-cali/':'Connecting to team calibration…',
+    '/training-program/':'Connecting to shared training data…',
+    '/rnd/':'Connecting to the shared R&D workspace…'
+  };
+  const key='yh-route-transition-v1', root=document.documentElement;
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const routePath=value=>{const p=value.replace(/\/index\.html$/i,'/');return p.endsWith('/')?p:p+'/';};
+  const path=routePath(location.pathname);
+  const duration=620, ns='http://www.w3.org/2000/svg';
+  let frame=0,watchdog=0,arrivalTimer=0,arrivalFade=0,arrivalRaf=0,arrivalRaf2=0;
+  let layer=null,waves=null,destination=null,navigating=false;
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smooth=t=>t*t*(3-2*t);
+  function clearArrival(){
+    clearTimeout(arrivalTimer);clearTimeout(arrivalFade);
+    cancelAnimationFrame(arrivalRaf);cancelAnimationFrame(arrivalRaf2);
+    arrivalTimer=arrivalFade=arrivalRaf=arrivalRaf2=0;
+    root.classList.remove('yh-route-incoming','yh-route-fade');
+  }
+  function finishArrival(){
+    if(!root.classList.contains('yh-route-incoming'))return;
+    clearTimeout(arrivalTimer);
+    if(reduce.matches){clearArrival();return;}
+    root.classList.add('yh-route-fade');
+    clearTimeout(arrivalFade);arrivalFade=setTimeout(clearArrival,220);
+  }
+  // A same-origin, one-use marker carries the final loading surface across documents.
+  // It never stores app data and does not participate in Firebase readiness.
+  try{
+    const raw=sessionStorage.getItem(key);
+    if(raw){
+      sessionStorage.removeItem(key);
+      const marker=JSON.parse(raw);
+      if(!reduce.matches&&marker.path===path&&marker.until>Date.now()&&marker.until<=Date.now()+20000){
+        root.classList.add('yh-route-incoming');
+        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{
+          if(root.classList.contains('yh-route-incoming'))arrivalRaf=requestAnimationFrame(()=>{arrivalRaf2=requestAnimationFrame(finishArrival)});
+        },{once:true});
+        else arrivalRaf=requestAnimationFrame(()=>{arrivalRaf2=requestAnimationFrame(finishArrival)});
+        // Never obscure an app's own loading or error UI indefinitely.
+        arrivalTimer=setTimeout(finishArrival,1500);
+      }
+    }
+  }catch(e){/* storage blocked: the existing app loading screen is the fallback */}
+  function clearOutgoing(){
+    if(frame)cancelAnimationFrame(frame);clearTimeout(watchdog);
+    frame=watchdog=0;layer?.remove();waves?.remove();layer=waves=null;
+    root.classList.remove('yh-route-leaving');destination=null;navigating=false;
+  }
+  function go(animate=true){
+    if(!destination||navigating)return;
+    navigating=true;
+    if(frame)cancelAnimationFrame(frame);clearTimeout(watchdog);frame=watchdog=0;
+    const url=destination;
+    if(layer)layer.style.clipPath='none';
+    waves?.remove();waves=null;
+    if(animate&&!reduce.matches){
+      try{sessionStorage.setItem(key,JSON.stringify({path:routePath(url.pathname),until:Date.now()+15000}));}catch(e){}
+    }
+    // Release the old document if navigation is cancelled or never completes.
+    watchdog=setTimeout(()=>{if(navigating){clearOutgoing();try{sessionStorage.removeItem(key);}catch(e){}}},12000);
+    try{location.assign(url.href);}
+    catch(e){clearOutgoing();location.href=url.href;}
+  }
+  function start(anchor,url,event){
+    clearArrival();destination=url;
+    const bounds=anchor.getBoundingClientRect(),keyboard=event.detail===0;
+    const w=window.innerWidth,h=window.innerHeight;
+    const x=clamp(keyboard?bounds.x+bounds.width/2:event.clientX,0,w);
+    const y=clamp(keyboard?bounds.y+bounds.height/2:event.clientY,0,h);
+    const distance=Math.max(Math.hypot(x,y),Math.hypot(w-x,y),Math.hypot(x,h-y),Math.hypot(w-x,h-y))+45;
+    layer=document.createElement('div');layer.className='yh-route-layer yh-route-outgoing';layer.setAttribute('aria-hidden','true');
+    const box=document.createElement('div');box.className='yh-route-box';
+    const brand=document.createElement('div');brand.className='yh-route-brand';brand.textContent='YIHUI';
+    const message=document.createElement('div');message.className='yh-route-message';message.textContent=routes[routePath(url.pathname)];
+    box.append(brand,message);layer.append(box);layer.style.clipPath='circle(0px at '+x+'px '+y+'px)';
+    waves=document.createElementNS(ns,'svg');waves.setAttribute('class','yh-route-waves');waves.setAttribute('aria-hidden','true');
+    const circles=[0,1,2].map(()=>{
+      const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r','0');c.style.opacity='0';waves.append(c);return c;
+    });
+    document.body.append(layer,waves);root.classList.add('yh-route-leaving');
+    const startTime=performance.now();
+    function draw(now){
+      if(!destination||navigating)return;
+      const p=clamp((now-startTime)/duration,0,1),radius=smooth(p)*distance;
+      layer.style.clipPath='circle('+Math.max(0,radius-10).toFixed(2)+'px at '+x+'px '+y+'px)';
+      circles.forEach((c,i)=>{
+        const r=radius-i*16;
+        c.setAttribute('r',Math.max(0,r).toFixed(2));
+        c.style.opacity=String(r>0?clamp(p*12,0,1)*(1-smooth(clamp((p-.64)/.36,0,1)))*[.37,.21,.105][i]:0);
+      });
+      if(p<1)frame=requestAnimationFrame(draw);else go();
+    }
+    frame=requestAnimationFrame(draw);
+    // Do not strand a link if animation frames are throttled.
+    watchdog=setTimeout(()=>go(),duration+180);
+  }
+  document.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const a=event.target instanceof Element?event.target.closest('a[href]'):null;
+    if(!a||a.hasAttribute('download')||(a.target&&a.target!=='_self'))return;
+    let url;try{url=new URL(a.href,location.href);}catch(e){return;}
+    const to=routePath(url.pathname);
+    if(url.origin!==location.origin||!Object.prototype.hasOwnProperty.call(routes,to)||url.search||url.hash||to===path)return;
+    const card=path==='/'&&to!=='/'&&a.matches('.tool-card');
+    const logo=path!=='/'&&to==='/'&&a.matches('.brand,.brand-home,.gate-brand,.mobile-brand');
+    if(!card&&!logo)return;
+    if(destination){event.preventDefault();return;}
+    if(reduce.matches||document.hidden||!window.CSS?.supports?.('clip-path','circle(0px at 0px 0px)'))return;
+    event.preventDefault();
+    try{start(a,url,event);}catch(e){clearOutgoing();location.assign(url.href);}
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&destination&&!navigating){clearOutgoing();event.preventDefault();}
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&destination&&!navigating)go();});
+  reduce.addEventListener?.('change',event=>{
+    if(event.matches){clearArrival();if(destination&&!navigating)go(false);}
+  });
+  // Back/forward cache may restore the originating DOM with the curtain still mounted.
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted){clearOutgoing();clearArrival();try{sessionStorage.removeItem(key);}catch(e){}}
+  });
+})();
+</script>
+</head><body>
+<div id="yh-route-arrival" class="yh-route-layer" aria-hidden="true"><div class="yh-route-box"><div class="yh-route-brand">YIHUI</div><div class="yh-route-message">Connecting to shared training data…</div></div></div>
+<div id="cloudGate"><div class="gate-inner"><div class="gate-title">YIHUI</div><div class="gate-message" id="cloudGateMessage" role="status" aria-live="polite">Connecting to shared training data…</div><button type="button" id="cloudGateRetry" class="btn" hidden style="margin-top:14px" onclick="location.reload()">Retry connection</button></div></div><div id="app"></div><div id="overlay-root"></div><div id="toast-root"></div><script>
 'use strict';
 const STORAGE_KEY='yihui_training_app_v1';
-const TRAINING_VERSION='1.22';
+const TRAINING_VERSION='1.23';
 const SEED={"weeks":[{"id":"w1","name":"Foundation & Station Exposure","shifts":[{"id":"s1","title":"Orientation + Finish","teach":"Store workflow, station roles, appearance standards, cream tops, garnishes, milk and finished-drink presentation.","practice":"Shadow finish and assemble drinks with trainer. During a rush, support finish.","checks":[{"id":"s1_teach","text":"Review teaching topics"},{"id":"s1_practice","text":"Complete hands-on practice"}]},{"id":"s2","title":"Menu + Register + Hospitality","teach":"Menu ingredients, flavor profiles, modifications, allergens, POS and guest recommendations.","practice":"Take orders during quiet periods; observe combined register/espresso workflow during rushes.","checks":[{"id":"s2_teach","text":"Review teaching topics"},{"id":"s2_practice","text":"Complete hands-on practice"}]},{"id":"s3","title":"Espresso + Register Integration","teach":"Machine operation, grinder basics, shot recipes, order sequencing and register-to-espresso communication.","practice":"Practice one function at a time; trainer controls the combined station when busy.","checks":[{"id":"s3_teach","text":"Review teaching topics"},{"id":"s3_practice","text":"Complete hands-on practice"}]},{"id":"s4","title":"Prep + Kitchen","teach":"Recipes, modifications, fridge stocking, restocking, syrup and cold brew procedures, labeling and dishwashing.","practice":"Prepare components and work prep with supervision; revisit finish.","checks":[{"id":"s4_teach","text":"Review teaching topics"},{"id":"s4_practice","text":"Complete hands-on practice"}]}]},{"id":"w2","name":"Technical Skills & Integration","shifts":[{"id":"s5","title":"Dial-in + Register","teach":"Dose, yield, extraction time, grinder adjustment, sensory basics and POS/espresso handoffs.","practice":"Dial in with trainer guidance and make espresso in suitable service windows.","checks":[{"id":"s5_teach","text":"Review teaching topics"},{"id":"s5_practice","text":"Complete hands-on practice"}]},{"id":"s6","title":"Pour-over + Tasting","teach":"House recipes, grind, agitation, pouring patterns, extraction and sensory evaluation.","practice":"Brew, compare and discuss coffees; assist production between practice blocks.","checks":[{"id":"s6_teach","text":"Review teaching topics"},{"id":"s6_practice","text":"Complete hands-on practice"}]},{"id":"s7","title":"Prep + Finish Integration","teach":"Drink sequencing, cream top consistency, garnishing, accuracy, communication and station resets.","practice":"Rotate between prep and finish, aiming for fewer prompts.","checks":[{"id":"s7_teach","text":"Review teaching topics"},{"id":"s7_practice","text":"Complete hands-on practice"}]},{"id":"s8","title":"Register + Espresso Rotation","teach":"Review menu knowledge, modifications and shot quality; practice prioritization under pressure.","practice":"Supervised combined-station practice when flow permits; trainer takes over during rushes.","checks":[{"id":"s8_teach","text":"Review teaching topics"},{"id":"s8_practice","text":"Complete hands-on practice"}]}]},{"id":"w3","name":"Independent Practice & Refinement","shifts":[{"id":"s9","title":"Prep + Finish Independence","teach":"Targeted corrections to presentation, speed, stocking and cleaning.","practice":"Run prep and finish with observation and limited prompting.","checks":[{"id":"s9_teach","text":"Review teaching topics"},{"id":"s9_practice","text":"Complete hands-on practice"}]},{"id":"s10","title":"Espresso + Brewing Practice","teach":"Refine dial-in decisions, shot quality, pour-over technique and tasting.","practice":"Practice espresso and pour-over during appropriate service windows.","checks":[{"id":"s10_teach","text":"Review teaching topics"},{"id":"s10_practice","text":"Complete hands-on practice"}]},{"id":"s11","title":"Full Workflow Rotation","teach":"Review weaker areas, service communication and consistency between stations.","practice":"Rotate through register, prep, finish and espresso; complete kitchen and cleaning tasks.","checks":[{"id":"s11_teach","text":"Review teaching topics"},{"id":"s11_practice","text":"Complete hands-on practice"}]},{"id":"s12","title":"Regular Shift","teach":"","practice":"Work a regular assigned station and follow the normal team workflow.","checks":[{"id":"s12_shift","text":"Complete regular assigned shift"}]}]}],"skills":[{"id":"c1","name":"Register / Menu / Hospitality","items":[{"id":"c1_i1","text":"Navigate POS accurately and apply drink modifications"},{"id":"c1_i2","text":"Explain core menu items and signature flavor profiles"},{"id":"c1_i3","text":"Identify ingredients and handle allergy questions appropriately"},{"id":"c1_i4","text":"Make recommendations and communicate with guests"},{"id":"c1_i5","text":"Coordinate orders with espresso and other stations"}]},{"id":"c2","name":"Prep Station","items":[{"id":"c2_i1","text":"Follow recipes and modifications accurately"},{"id":"c2_i2","text":"Organize ingredients and maintain mise en place"},{"id":"c2_i3","text":"Stock fridges and replenish items before shortages"},{"id":"c2_i4","text":"Communicate handoffs to finish and espresso"},{"id":"c2_i5","text":"Clean throughout service without reminders"}]},{"id":"c3","name":"Finish Station","items":[{"id":"c3_i1","text":"Assemble drinks in correct sequence and proportions"},{"id":"c3_i2","text":"Produce consistent cream top texture and portion"},{"id":"c3_i3","text":"Apply garnishes and meet presentation standards"},{"id":"c3_i4","text":"Steam milk to correct texture and temperature"},{"id":"c3_i5","text":"Pour latte art to YIHUI presentation standards"}]},{"id":"c4","name":"Register + Espresso","items":[{"id":"c4_i1","text":"Operate machine and grinders safely and correctly"},{"id":"c4_i2","text":"Follow espresso dose / yield / time recipes"},{"id":"c4_i3","text":"Dial in using taste and extraction feedback"},{"id":"c4_i4","text":"Maintain shot quality and clean espresso equipment"},{"id":"c4_i5","text":"Manage register-to-espresso handoffs without bottlenecks"}]},{"id":"c5","name":"Pour-over","items":[{"id":"c5_i1","text":"Execute house brew recipe consistently"},{"id":"c5_i2","text":"Explain role of agitation, grind and extraction"},{"id":"c5_i3","text":"Control pouring and brew timing"},{"id":"c5_i4","text":"Taste and identify under/over-extraction"},{"id":"c5_i5","text":"Make reasoned brewing adjustments"}]},{"id":"c6","name":"Kitchen","items":[{"id":"c6_i1","text":"Follow syrup recipes and batch procedures"},{"id":"c6_i2","text":"Prepare cold brew to specification"},{"id":"c6_i3","text":"Label, date and store products correctly"},{"id":"c6_i4","text":"Follow dishwashing and sanitation protocols"}]},{"id":"c7","name":"Cleaning / Daily Standards","items":[{"id":"c7_i1","text":"Maintain clean stations during service"},{"id":"c7_i2","text":"Complete opening and closing / shift tasks"},{"id":"c7_i3","text":"Handle glassware, tools and equipment correctly"},{"id":"c7_i4","text":"Restock and reset station for next shift"}]}],"trainees":[]};
 const clone=x=>JSON.parse(JSON.stringify(x));
 let data=load(),view='overview',activeTrainee=null,traineeTab='roadmap',competencyLeadInitials='',competencySigning=false,competencyDraft={},competencyOriginal={},openShifts=new Set(),modalState=null,editMode=false;
